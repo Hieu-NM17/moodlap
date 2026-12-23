@@ -1,0 +1,381 @@
+/* ==========================================================================
+   MoodLAP — Moodle Boost + Theme ILAP Foundation Stylesheet
+   Inherits Bootstrap 5 variables & Boost layout tokens ($primary: #2563EB)
+   ========================================================================== */
+
+:root {
+    --bs-primary: #2563EB;
+    --bs-primary-rgb: 37, 99, 235;
+    --bs-link-color: #0f6cbf;
+    --bs-link-hover-color: #0b4f8a;
+    --bs-body-bg: #F8FAFC;
+    --bs-body-color: #1E293B;
+    --boost-navbar-height: 60px;
+}
+
+body {
+    background-color: #F8FAFC;
+    color: #1E293B;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding-top: var(--boost-navbar-height);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Study Mode active visual focus cue (local_studymode) */
+body.local-studymode-active {
+    background-color: #F1F5F9;
+}
+
+body.local-studymode-active .boost-navbar {
+    border-bottom: 2px solid #2563EB;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
+}
+
+/* Moodle Boost Top Navbar */
+.boost-navbar {
+    height: var(--boost-navbar-height);
+    background-color: #ffffff;
+    border-bottom: 1px solid #dee2e6;
+    z-index: 1030;
+}
+
+.boost-navbar .navbar-brand {
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.boost-navbar .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2563EB 0%, #0f6cbf 100%);
+    color: #ffffff;
+    font-size: 0.9rem;
+}
+
+.boost-navbar .nav-link {
+    color: #334155;
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 0.5rem 0.85rem;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.boost-navbar .nav-link:hover {
+    color: #0f6cbf;
+}
+
+.boost-navbar .nav-link.active {
+    color: #0f6cbf;
+    border-bottom-color: #2563EB;
+    font-weight: 600;
+}
+
+/* Boost Main Container */
+.boost-page-wrapper {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+}
+
+.boost-page-header {
+    margin-bottom: 1.25rem;
+}
+
+.boost-page-header h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.25rem;
+}
+
+.boost-main-card {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Boost Buttons override for #2563EB primary */
+.btn-primary {
+    --bs-btn-bg: #2563EB;
+    --bs-btn-border-color: #2563EB;
+    --bs-btn-hover-bg: #1d4ed8;
+    --bs-btn-hover-border-color: #1d4ed8;
+    --bs-btn-active-bg: #1e40af;
+    --bs-btn-active-border-color: #1e40af;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #2563EB;
+    --bs-btn-border-color: #2563EB;
+    --bs-btn-hover-bg: #2563EB;
+    --bs-btn-hover-border-color: #2563EB;
+}
+
+/* ==========================================================================
+   Moodle Question Card (.que) — Ported from theme_ilap/scss/components/
+   ========================================================================== */
+.que {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    align-items: start;
+}
+
+@media (max-width: 767.98px) {
+    .que {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+}
+
+.que .info {
+    background-color: #f1eec0;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.84rem;
+}
+
+.que .info h3.no {
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    color: #1E293B;
+}
+
+.que .info .qno {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.que .info .state,
+.que .info .grade {
+    color: #475569;
+    font-size: 0.78rem;
+    margin-bottom: 0.25rem;
+}
+
+.que .content {
+    background-color: #E6F2F5;
+    border: 1px solid #CBD5E1;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    min-width: 0;
+}
+
+.que .qtext {
+    color: #1E293B;
+    font-size: 1.02rem;
+    font-weight: 500;
+    line-height: 1.65;
+    margin-bottom: 1.1rem;
+}
+
+.que .answer .answer-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.85rem;
+    margin-bottom: 0.55rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.que .answer .answer-option:hover {
+    background: #ffffff;
+    border-color: #2563EB;
+}
+
+.que .answer .answer-option.is-correct-choice {
+    background: #ecfdf5;
+    border-color: #10b981;
+}
+
+.que .answer .answer-option.is-wrong-choice {
+    background: #fef2f2;
+    border-color: #ef4444;
+}
+
+.que .clear-choice-btn {
+    color: #000000;
+    background-color: #f1f0a8;
+    font-size: 0.82rem;
+    text-decoration: none;
+    padding: 0.22rem 0.55rem;
+    border-radius: 4px;
+    border: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.que .clear-choice-btn:hover {
+    color: #2563EB;
+    background-color: #eff6ff;
+}
+
+.que .outcome {
+    margin-top: 0.9rem;
+    padding: 0.8rem 1rem;
+    border-radius: 0.5rem;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    font-size: 0.9rem;
+}
+
+.que .outcome.is-correct {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+}
+
+.que .outcome.is-partial {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #92400e;
+}
+
+.que .outcome.is-incorrect {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+/* Quiz Navigation Sidebar Block */
+.quiz-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.4rem;
+}
+
+.quiz-nav-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    border: 1px solid #94a3b8;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    overflow: hidden;
+}
+
+.quiz-nav-btn::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 11px;
+    background: #e2e8f0;
+}
+
+.quiz-nav-btn.is-answered::after {
+    background: #64748b;
+}
+
+.quiz-nav-btn.is-correct::after {
+    background: #10B981;
+}
+
+.quiz-nav-btn.is-partial::after {
+    background: #F59E0B;
+}
+
+.quiz-nav-btn.is-incorrect::after {
+    background: #EF4444;
+}
+
+.quiz-nav-btn .flag-dot {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #dc2626;
+}
+
+/* ==========================================================================
+   Quiz Review Pie Chart & View Progression Line Chart — theme_ilap
+   ========================================================================== */
+.quiz-summary-chart-row .quiz-chart-card,
+.quiz-progression-chart-card {
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.quiz-chart-card .chart-image {
+    position: relative;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 260px;
+    height: 220px;
+}
+
+.quiz-progression-chart-card .chart-image {
+    position: relative;
+    margin: 0 auto;
+    width: 100%;
+    height: 280px;
+}
+
+.chart-data-toggle {
+    font-size: 0.85rem;
+    color: #0f6cbf;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.chart-data-toggle:hover {
+    text-decoration: underline;
+}
+
+/* Quiz Retry Card */
+.local-quizretry-card {
+    border-left: 4px solid #2563EB;
+    border-radius: 0.75rem;
+}
+
+/* Boost Auth Page */
+.boost-auth-card {
+    max-width: 440px;
+    margin: 2.5rem auto;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.75rem;
+    padding: 2rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+/* Boost Footer */
+.boost-footer {
+    background: #ffffff;
+    border-top: 1px solid #dee2e6;
+    padding: 1rem 0;
+    font-size: 0.82rem;
+    color: #64748b;
+}

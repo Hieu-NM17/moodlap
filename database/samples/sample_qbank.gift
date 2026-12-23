@@ -1,0 +1,19 @@
+// MoodLAP Moodle GIFT Sample Questions
+
+::Q1:: Giao thức nào được sử dụng để truyền tải trang web có mã hóa bảo mật? {
+  =HTTPS
+  ~FTP
+  ~SMTP
+  ~Telnet
+  ####HTTPS sử dụng TLS/SSL để mã hóa dữ liệu truyền giữa trình duyệt và máy chủ.
+}
+
+::Q2:: Chọn TẤT CẢ các hệ quản trị cơ sở dữ liệu quan hệ (RDBMS): {
+  ~%50%MySQL
+  ~%50%PostgreSQL
+  ~%-50%MongoDB
+  ~%-50%Redis
+  ####MySQL và PostgreSQL là RDBMS; MongoDB và Redis là NoSQL.
+}
+
+::Q3:: HTML là một ngôn ngữ lập trình hướng đối tượng. {FALSE####Sai. HTML là ngôn ngữ đánh dấu (Markup Language).}

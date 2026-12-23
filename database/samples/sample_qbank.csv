@@ -1,0 +1,4 @@
+category,qtype,question_text,option_a,option_b,option_c,option_d,correct_letters,explanation
+Mẫu ôn tập,single,"Giao thức nào được sử dụng để truyền tải trang web có mã hóa bảo mật?",HTTPS,FTP,SMTP,Telnet,A,"HTTPS sử dụng TLS/SSL để mã hóa dữ liệu truyền tải."
+Mẫu ôn tập,multiple,"Chọn TẤT CẢ các hệ quản trị cơ sở dữ liệu quan hệ (RDBMS):",MySQL,PostgreSQL,MongoDB,Redis,A|B,"MySQL và PostgreSQL là RDBMS; MongoDB và Redis là NoSQL."
+Mẫu ôn tập,truefalse,"HTML là một ngôn ngữ lập trình hướng đối tượng.",Đúng,Sai,,,B,"Sai. HTML là ngôn ngữ đánh dấu (Markup Language), không phải ngôn ngữ lập trình."

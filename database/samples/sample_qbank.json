@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "questions": [
+    {
+      "category": "Mẫu ôn tập",
+      "qtype": "single",
+      "question_text": "Giao thức nào được sử dụng để truyền tải trang web có mã hóa bảo mật?",
+      "explanation": "HTTPS (Hypertext Transfer Protocol Secure) sử dụng TLS/SSL để mã hóa dữ liệu truyền giữa trình duyệt và máy chủ.",
+      "default_mark": 1,
+      "options": [
+        { "text": "HTTPS", "is_correct": true },
+        { "text": "FTP", "is_correct": false },
+        { "text": "SMTP", "is_correct": false },
+        { "text": "Telnet", "is_correct": false }
+      ]
+    },
+    {
+      "category": "Mẫu ôn tập",
+      "qtype": "multiple",
+      "question_text": "Chọn TẤT CẢ các hệ quản trị cơ sở dữ liệu quan hệ (RDBMS):",
+      "explanation": "MySQL và PostgreSQL là RDBMS; MongoDB là NoSQL dạng tài liệu và Redis là kho lưu trữ key-value trong bộ nhớ.",
+      "default_mark": 1,
+      "options": [
+        { "text": "MySQL", "is_correct": true },
+        { "text": "PostgreSQL", "is_correct": true },
+        { "text": "MongoDB", "is_correct": false },
+        { "text": "Redis", "is_correct": false }
+      ]
+    },
+    {
+      "category": "Mẫu ôn tập",
+      "qtype": "truefalse",
+      "question_text": "HTML là một ngôn ngữ lập trình hướng đối tượng.",
+      "explanation": "Sai. HTML (HyperText Markup Language) là ngôn ngữ đánh dấu dùng để xây dựng cấu trúc trang web, không phải ngôn ngữ lập trình.",
+      "default_mark": 1,
+      "options": [
+        { "text": "Đúng", "is_correct": false },
+        { "text": "Sai", "is_correct": true }
+      ]
+    }
+  ]
+}
