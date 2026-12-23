@@ -148,6 +148,13 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
             </a>
         </div>
 
+        <?php if (empty($quizzes)): ?>
+            <div class="alert alert-info small mb-0">
+                <?= current_lang() === 'en'
+                    ? 'No quizzes yet. Enable Study Mode on the top navbar and open My Study Space to add questions and create your first quiz.'
+                    : 'Chưa có bài kiểm tra nào. Hãy bật Chế độ ôn tập trên thanh điều hướng và mở Không gian tự học để thêm câu hỏi và tạo bài Quiz đầu tiên.' ?>
+            </div>
+        <?php else: ?>
         <div class="row g-3">
             <?php foreach ($quizzes as $q): ?>
                 <div class="col-12 col-md-6">
@@ -184,6 +191,7 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
     </section>
 </div>
 

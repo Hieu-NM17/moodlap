@@ -36,7 +36,7 @@ function moodlap_translations(): array
             'register_btn' => 'Đăng ký tài khoản',
             'no_account' => 'Chưa có tài khoản?',
             'have_account' => 'Đã có tài khoản?',
-            'demo_hint' => 'Tài khoản mẫu có sẵn dữ liệu ôn tập:',
+            'demo_hint' => 'Tài khoản mặc định:',
             'err_invalid_login' => 'Tên đăng nhập hoặc mật khẩu không đúng.',
             'err_csrf' => 'Phiên làm việc không hợp lệ (CSRF). Vui lòng thử lại.',
             // Dashboard
@@ -224,7 +224,7 @@ function moodlap_translations(): array
             'register_btn' => 'Create account',
             'no_account' => 'New to MoodLAP?',
             'have_account' => 'Already have an account?',
-            'demo_hint' => 'Demo account with pre-populated study data:',
+            'demo_hint' => 'Default account:',
             'err_invalid_login' => 'Invalid username or password.',
             'err_csrf' => 'Invalid session token (CSRF). Please try again.',
             // Dashboard

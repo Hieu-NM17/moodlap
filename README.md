@@ -67,7 +67,7 @@
      - Database: `moodlap`
    - Nếu MySQL của bạn đặt mật khẩu hoặc cổng khác, có thể sửa trực tiếp trong `app/config/database.php` hoặc đặt các biến môi trường `MOODLAP_DB_HOST`, `MOODLAP_DB_PORT`, `MOODLAP_DB_USER`, `MOODLAP_DB_PASS`, `MOODLAP_DB_NAME`.
 4. **Khởi tạo Database**:
-   - **Tự động (khuyên dùng)**: Chỉ cần mở trình duyệt truy cập ứng dụng lần đầu, MoodLAP sẽ tự động tạo database `moodlap`, khởi tạo 12 bảng và nạp tài khoản mẫu.
+   - **Tự động (khuyên dùng)**: Chỉ cần mở trình duyệt truy cập ứng dụng lần đầu, MoodLAP sẽ tự động tạo database `moodlap`, khởi tạo 12 bảng và tạo sẵn tài khoản mặc định (`student` / `1`).
    - **Thủ công (tùy chọn)**: Mở HeidiSQL / phpMyAdmin trong Laragon và import file [`database/moodlap.sql`](database/moodlap.sql).
 
 ### Bước 4: Truy cập và đăng nhập
@@ -76,7 +76,7 @@ Mở trình duyệt tại:
 - `http://moodlap.test` (khi dùng Virtual Host của Laragon)
 - hoặc `http://localhost/moodlap` (khi tạo Junction vào `www\moodlap`)
 
-Tài khoản mẫu mặc định:
+Tài khoản mặc định:
 - **Username**: `student`
 - **Password**: `1`
 - *(Hoặc bấm **Đăng ký** để tạo tài khoản người học mới.)*
@@ -108,7 +108,7 @@ moodlap/
 │   └── views/layouts/            # header.php & footer.php (Boost navbar + Pomodoro + Tracker)
 ├── database/
 │   ├── moodlap.sql               # Lược đồ 12 bảng MySQL
-│   ├── seed.php                  # Dữ liệu mẫu ban đầu
+│   ├── seed.php                  # Tạo tài khoản mặc định (student / 1) & danh mục trống
 │   └── samples/                  # 4 file mẫu import (XML, GIFT, JSON, CSV)
 └── public/                       # Document root (symlink tới laragon\www\moodlap)
     ├── api/                      # studytime.php, retry_check.php

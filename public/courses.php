@@ -9,29 +9,17 @@ require_once dirname(__DIR__) . '/app/core/bootstrap.php';
 
 $user = require_login();
 $userId = (int) $user['id'];
-$filter = (string) ($_GET['filter'] ?? 'all');
 
-$sql = 'SELECT q.*,
-               (SELECT COUNT(*) FROM quiz_questions qq WHERE qq.quiz_id = q.id) AS question_count,
-               (SELECT COUNT(*) FROM quiz_attempts qa WHERE qa.quiz_id = q.id AND qa.user_id = ? AND qa.status = "finished") AS finished_attempts,
-               (SELECT MAX(qa.scaled_grade) FROM quiz_attempts qa WHERE qa.quiz_id = q.id AND qa.user_id = ? AND qa.status = "finished") AS best_grade
-        FROM quizzes q
-        WHERE ';
-$params = [$userId, $userId];
-
-if ($filter === 'personal') {
-    $sql .= 'q.user_id = ?';
-    $params[] = $userId;
-} elseif ($filter === 'sample') {
-    $sql .= 'q.user_id IS NULL';
-} else {
-    $sql .= '(q.user_id IS NULL OR q.user_id = ?)';
-    $params[] = $userId;
-}
-$sql .= ' ORDER BY q.user_id IS NULL DESC, q.created_at DESC';
-
-$stmt = db()->prepare($sql);
-$stmt->execute($params);
+$stmt = db()->prepare(
+    'SELECT q.*,
+            (SELECT COUNT(*) FROM quiz_questions qq WHERE qq.quiz_id = q.id) AS question_count,
+            (SELECT COUNT(*) FROM quiz_attempts qa WHERE qa.quiz_id = q.id AND qa.user_id = ? AND qa.status = "finished") AS finished_attempts,
+            (SELECT MAX(qa.scaled_grade) FROM quiz_attempts qa WHERE qa.quiz_id = q.id AND qa.user_id = ? AND qa.status = "finished") AS best_grade
+     FROM quizzes q
+     WHERE q.user_id = ?
+     ORDER BY q.created_at DESC'
+);
+$stmt->execute([$userId, $userId, $userId]);
 $quizzes = $stmt->fetchAll();
 
 $pageTitle = t('nav_courses');
@@ -48,22 +36,18 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
     <div>
         <h1><?= e(t('nav_courses')) ?></h1>
     </div>
-    <div class="btn-group btn-group-sm" role="group">
-        <a href="<?= e(base_url('courses.php?filter=all')) ?>" class="btn <?= $filter === 'all' ? 'btn-primary' : 'btn-outline-secondary' ?>">
-            <?= current_lang() === 'en' ? 'All' : 'Tất cả' ?>
+    <?php if (is_study_mode_active($user)): ?>
+        <a href="<?= e(base_url('quiz_edit.php')) ?>" class="btn btn-sm btn-success">
+            <i class="fa-solid fa-plus me-1"></i><?= e(t('space_create_quiz')) ?>
         </a>
-        <a href="<?= e(base_url('courses.php?filter=sample')) ?>" class="btn <?= $filter === 'sample' ? 'btn-primary' : 'btn-outline-secondary' ?>">
-            <?= e(t('badge_sample')) ?>
-        </a>
-        <a href="<?= e(base_url('courses.php?filter=personal')) ?>" class="btn <?= $filter === 'personal' ? 'btn-primary' : 'btn-outline-secondary' ?>">
-            <?= e(t('badge_personal')) ?>
-        </a>
-    </div>
+    <?php endif; ?>
 </div>
 
 <?php if (empty($quizzes)): ?>
     <div class="alert alert-info">
-        <?= current_lang() === 'en' ? 'No quizzes found in this category yet.' : 'Chưa có bài kiểm tra nào trong mục này.' ?>
+        <?= current_lang() === 'en'
+            ? 'You have no quizzes yet. Enable Study Mode and open My Study Space to create your first quiz.'
+            : 'Bạn chưa có bài kiểm tra nào. Hãy bật Chế độ ôn tập và vào Không gian tự học để tạo bài Quiz đầu tiên.' ?>
     </div>
 <?php else: ?>
     <div class="row g-3">
