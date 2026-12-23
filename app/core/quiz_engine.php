@@ -313,6 +313,66 @@ function save_attempt_responses(int $attemptId, int $userId, array $postAnswers,
     }
 }
 
+/**
+ * Partial auto-save for an in-progress quiz attempt.
+ * $changes is a map of question_id => ['selected' => int[], 'flagged' => bool|int] (either key optional).
+ */
+function save_attempt_responses_partial(int $attemptId, int $userId, array $changes): bool
+{
+    $bundle = get_attempt_with_items($attemptId, $userId);
+    if (!$bundle || $bundle['attempt']['status'] !== 'inprogress') {
+        return false;
+    }
+
+    if (empty($changes)) {
+        return true;
+    }
+
+    $itemsByQid = [];
+    foreach ($bundle['items'] as $it) {
+        $itemsByQid[(int) $it['question_id']] = $it;
+    }
+
+    $stmt = db()->prepare(
+        'UPDATE quiz_attempt_answers
+         SET selected_options_json = ?, is_flagged = ?
+         WHERE id = ? AND attempt_id = ?'
+    );
+
+    foreach ($changes as $rawQid => $payload) {
+        $qid = (int) $rawQid;
+        if (!isset($itemsByQid[$qid]) || !is_array($payload)) {
+            continue;
+        }
+        $it = $itemsByQid[$qid];
+
+        $selectedIds = $it['selected_ids'];
+        if (array_key_exists('selected', $payload)) {
+            $rawSel = $payload['selected'];
+            if (!is_array($rawSel)) {
+                $rawSel = ($rawSel !== '' && $rawSel !== null) ? [$rawSel] : [];
+            }
+            $validIds = array_map(fn($o) => (int) $o['id'], $it['options']);
+            $selectedIds = array_values(array_intersect(
+                array_values(array_unique(array_filter(array_map('intval', $rawSel), fn($v) => $v > 0))),
+                $validIds
+            ));
+            if ($it['qtype'] !== 'multiple' && count($selectedIds) > 1) {
+                $selectedIds = [$selectedIds[0]];
+            }
+        }
+
+        $flagged = (int) $it['is_flagged'];
+        if (array_key_exists('flagged', $payload)) {
+            $flagged = !empty($payload['flagged']) ? 1 : 0;
+        }
+
+        $stmt->execute([json_encode($selectedIds), $flagged, (int) $it['id'], $attemptId]);
+    }
+
+    return true;
+}
+
 function finish_quiz_attempt(int $attemptId, int $userId): bool
 {
     $bundle = get_attempt_with_items($attemptId, $userId);

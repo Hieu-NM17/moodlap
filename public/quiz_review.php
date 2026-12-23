@@ -31,6 +31,25 @@ if ($attempt['status'] !== 'finished') {
 }
 
 $pieStats = compute_attempt_pie_stats($items);
+$filterCounts = [
+    'all' => count($items),
+    'correct' => 0,
+    'incorrect' => 0,
+    'unanswered' => 0,
+    'partial' => 0,
+];
+foreach ($items as $it) {
+    $st = (string) ($it['state'] ?? 'incorrect');
+    if ($st === 'correct') {
+        $filterCounts['correct']++;
+    } elseif ($st === 'partial') {
+        $filterCounts['partial']++;
+    } elseif ($st === 'unanswered') {
+        $filterCounts['unanswered']++;
+    } else {
+        $filterCounts['incorrect']++;
+    }
+}
 $quizMaxGrade = (float) $quiz['max_grade'];
 $scaledGrade = (float) $attempt['scaled_grade'];
 $percent = $quizMaxGrade > 0 ? round(($scaledGrade / $quizMaxGrade) * 100, 1) : 0;
@@ -160,11 +179,42 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
     </div>
 <?php endif; ?>
 
+<!-- Filter Bar: All / Correct / Incorrect / Unanswered (+ Partial if present) -->
+<div class="card border shadow-sm mb-3 review-filter-bar" role="region" aria-label="<?= e(t('review_filter_label')) ?>">
+    <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center gap-2">
+        <span class="small fw-semibold text-muted me-1">
+            <i class="fa-solid fa-filter me-1"></i><?= e(t('review_filter_label')) ?>
+        </span>
+        <button type="button" class="btn btn-sm review-filter-btn active" data-filter="all" aria-pressed="true">
+            <?= e(t('review_filter_all')) ?> <span class="badge rounded-pill ms-1"><?= $filterCounts['all'] ?></span>
+        </button>
+        <button type="button" class="btn btn-sm review-filter-btn filter-correct" data-filter="correct" aria-pressed="false">
+            <i class="fa-solid fa-circle-check me-1"></i><?= e(t('status_correct')) ?> <span class="badge rounded-pill ms-1"><?= $filterCounts['correct'] ?></span>
+        </button>
+        <button type="button" class="btn btn-sm review-filter-btn filter-incorrect" data-filter="incorrect" aria-pressed="false">
+            <i class="fa-solid fa-circle-xmark me-1"></i><?= e(t('status_incorrect')) ?> <span class="badge rounded-pill ms-1"><?= $filterCounts['incorrect'] ?></span>
+        </button>
+        <button type="button" class="btn btn-sm review-filter-btn filter-unanswered" data-filter="unanswered" aria-pressed="false">
+            <i class="fa-regular fa-circle-question me-1"></i><?= e(t('status_unanswered')) ?> <span class="badge rounded-pill ms-1"><?= $filterCounts['unanswered'] ?></span>
+        </button>
+        <?php if ($filterCounts['partial'] > 0): ?>
+            <button type="button" class="btn btn-sm review-filter-btn filter-partial" data-filter="partial" aria-pressed="false">
+                <i class="fa-solid fa-circle-half-stroke me-1"></i><?= e(t('status_partial')) ?> <span class="badge rounded-pill ms-1"><?= $filterCounts['partial'] ?></span>
+            </button>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div id="reviewFilterEmpty" class="alert alert-light border text-center text-muted py-4 d-none">
+    <i class="fa-regular fa-folder-open me-1"></i><?= e(t('review_filter_empty')) ?>
+</div>
+
 <!-- Per-Question Review List -->
 <?php foreach ($items as $it): ?>
     <?php
     $slotNum = (int) $it['slot_order'];
     $state = $it['state'];
+    $normalizedState = in_array($state, ['correct', 'partial', 'unanswered'], true) ? $state : 'incorrect';
     $isMultiple = $it['qtype'] === 'multiple';
     $stateLabel = match ($state) {
         'correct' => t('status_correct'),
@@ -175,6 +225,7 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
     $stateBadgeClass = match ($state) {
         'correct' => 'bg-success text-white',
         'partial' => 'bg-warning text-dark',
+        'unanswered' => 'bg-secondary text-white',
         default => 'bg-danger text-white',
     };
     $correctTexts = [];
@@ -184,7 +235,7 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
         }
     }
     ?>
-    <div class="que" id="review-q-<?= $slotNum ?>">
+    <div class="que" id="review-q-<?= $slotNum ?>" data-review-state="<?= e($normalizedState) ?>">
         <div class="info">
             <h3 class="no"><?= e(t('question_label')) ?> <span class="qno"><?= $slotNum ?></span></h3>
             <div class="mb-1"><span class="badge <?= $stateBadgeClass ?>"><?= e($stateLabel) ?></span></div>
@@ -311,6 +362,58 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
             }
         }
     });
+})();
+
+(function() {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.review-filter-btn'));
+    var questions = Array.prototype.slice.call(document.querySelectorAll('.que[data-review-state]'));
+    var emptyNotice = document.getElementById('reviewFilterEmpty');
+    if (!buttons.length) return;
+
+    function applyFilter(filter, updateUrl) {
+        var valid = buttons.some(function(btn) { return btn.getAttribute('data-filter') === filter; });
+        if (!valid) {
+            filter = 'all';
+        }
+
+        buttons.forEach(function(btn) {
+            var isActive = btn.getAttribute('data-filter') === filter;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+
+        var visibleCount = 0;
+        questions.forEach(function(el) {
+            var show = filter === 'all' || el.getAttribute('data-review-state') === filter;
+            el.classList.toggle('d-none', !show);
+            if (show) visibleCount++;
+        });
+
+        if (emptyNotice) {
+            emptyNotice.classList.toggle('d-none', visibleCount > 0);
+        }
+
+        if (updateUrl && window.history && window.history.replaceState) {
+            var url = new URL(window.location.href);
+            if (filter === 'all') {
+                url.searchParams.delete('filter');
+            } else {
+                url.searchParams.set('filter', filter);
+            }
+            window.history.replaceState(null, '', url.toString());
+        }
+    }
+
+    buttons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            applyFilter(btn.getAttribute('data-filter') || 'all', true);
+        });
+    });
+
+    var initialFilter = new URLSearchParams(window.location.search).get('filter');
+    if (initialFilter) {
+        applyFilter(initialFilter, false);
+    }
 })();
 </script>
 

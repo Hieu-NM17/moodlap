@@ -354,6 +354,98 @@ body.local-studymode-active .boost-navbar {
     text-decoration: underline;
 }
 
+/* Quiz Review Filter Bar */
+.review-filter-bar {
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+}
+
+.review-filter-btn {
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    color: #334155;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    transition: all 0.15s ease;
+}
+
+.review-filter-btn .badge {
+    background-color: #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+}
+
+.review-filter-btn:hover {
+    background-color: #eff6ff;
+    border-color: #2563EB;
+    color: #1d4ed8;
+}
+
+.review-filter-btn.active {
+    background-color: #2563EB;
+    border-color: #2563EB;
+    color: #ffffff;
+}
+
+.review-filter-btn.active .badge {
+    background-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+.review-filter-btn.filter-correct:hover {
+    background-color: #ecfdf5;
+    border-color: #10b981;
+    color: #047857;
+}
+
+.review-filter-btn.filter-correct.active {
+    background-color: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+}
+
+.review-filter-btn.filter-incorrect:hover {
+    background-color: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+}
+
+.review-filter-btn.filter-incorrect.active {
+    background-color: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+.review-filter-btn.filter-unanswered:hover {
+    background-color: #f1f5f9;
+    border-color: #64748b;
+    color: #334155;
+}
+
+.review-filter-btn.filter-unanswered.active {
+    background-color: #64748b;
+    border-color: #64748b;
+    color: #ffffff;
+}
+
+.review-filter-btn.filter-partial:hover {
+    background-color: #fffbeb;
+    border-color: #f59e0b;
+    color: #b45309;
+}
+
+.review-filter-btn.filter-partial.active {
+    background-color: #f59e0b;
+    border-color: #f59e0b;
+    color: #1e293b;
+}
+
+.review-filter-btn.filter-partial.active .badge {
+    background-color: rgba(30, 41, 59, 0.15);
+    color: #1e293b;
+}
+
 /* Quiz Retry Card */
 .local-quizretry-card {
     border-left: 4px solid #2563EB;
@@ -378,4 +470,89 @@ body.local-studymode-active .boost-navbar {
     padding: 1rem 0;
     font-size: 0.82rem;
     color: #64748b;
+}
+
+/* GitHub Auto-Update Floating Notification Banner */
+.moodlap-updater-banner {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 1055;
+    width: calc(100vw - 2rem);
+    max-width: 360px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #2563EB;
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem;
+    font-size: 0.86rem;
+    color: #1e293b;
+}
+
+.moodlap-updater-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+}
+
+.moodlap-updater-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 0.5rem;
+    background: #eff6ff;
+    color: #2563EB;
+    flex-shrink: 0;
+}
+
+.moodlap-updater-title {
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.moodlap-updater-meta {
+    font-size: 0.76rem;
+    color: #64748b;
+    margin-top: 0.15rem;
+}
+
+.moodlap-updater-msg {
+    font-size: 0.8rem;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.4rem;
+    padding: 0.35rem 0.55rem;
+    margin-bottom: 0.55rem;
+}
+
+.moodlap-updater-warn {
+    font-size: 0.78rem;
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 0.4rem;
+    padding: 0.4rem 0.55rem;
+    margin-bottom: 0.55rem;
+}
+
+.moodlap-updater-error {
+    font-size: 0.78rem;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 0.4rem;
+    padding: 0.4rem 0.55rem;
+    margin-bottom: 0.55rem;
+}
+
+.moodlap-updater-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }

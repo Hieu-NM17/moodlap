@@ -233,6 +233,57 @@ function check_retry_item(int $sessionId, int $questionId, int $userId, array $s
     return null;
 }
 
+/**
+ * Partial auto-save for an in-progress retry session without forcing Check state.
+ * $changes is a map of question_id => ['selected' => int[]].
+ */
+function save_retry_responses_partial(int $sessionId, int $userId, array $changes): bool
+{
+    $bundle = get_retry_session_with_items($sessionId, $userId);
+    if (!$bundle || $bundle['session']['status'] !== 'inprogress') {
+        return false;
+    }
+
+    if (empty($changes)) {
+        return true;
+    }
+
+    $itemsByQid = [];
+    foreach ($bundle['items'] as $it) {
+        $itemsByQid[(int) $it['question_id']] = $it;
+    }
+
+    $stmt = db()->prepare(
+        'UPDATE quiz_retry_items
+         SET selected_options_json = ?
+         WHERE id = ? AND retry_session_id = ?'
+    );
+
+    foreach ($changes as $rawQid => $payload) {
+        $qid = (int) $rawQid;
+        if (!isset($itemsByQid[$qid]) || !is_array($payload) || !array_key_exists('selected', $payload)) {
+            continue;
+        }
+        $it = $itemsByQid[$qid];
+        $rawSel = $payload['selected'];
+        if (!is_array($rawSel)) {
+            $rawSel = ($rawSel !== '' && $rawSel !== null) ? [$rawSel] : [];
+        }
+        $validIds = array_map(fn($o) => (int) $o['id'], $it['options']);
+        $selectedIds = array_values(array_intersect(
+            array_values(array_unique(array_filter(array_map('intval', $rawSel), fn($v) => $v > 0))),
+            $validIds
+        ));
+        if ($it['qtype'] !== 'multiple' && count($selectedIds) > 1) {
+            $selectedIds = [$selectedIds[0]];
+        }
+
+        $stmt->execute([json_encode($selectedIds), (int) $it['id'], $sessionId]);
+    }
+
+    return true;
+}
+
 function submit_retry_session(int $sessionId, int $userId, array $postAnswers): bool
 {
     $bundle = get_retry_session_with_items($sessionId, $userId);

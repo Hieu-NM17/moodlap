@@ -110,7 +110,7 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
                         <div class="mt-2">
                             <label class="small d-inline-flex align-items-center gap-1 text-secondary" style="cursor:pointer;">
                                 <input type="checkbox" name="flag[<?= $qid ?>]" value="1" class="form-check-input mt-0 flag-checkbox"
-                                       data-slot="<?= $slotNum ?>" <?= (int) $it['is_flagged'] === 1 ? 'checked' : '' ?>>
+                                       data-qid="<?= $qid ?>" data-slot="<?= $slotNum ?>" <?= (int) $it['is_flagged'] === 1 ? 'checked' : '' ?>>
                                 <span><i class="fa-regular fa-flag me-1"></i><?= e(t('flag_question')) ?></span>
                             </label>
                         </div>
@@ -190,6 +190,7 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
                     <button type="submit" class="btn btn-primary btn-sm w-100" onclick="document.getElementById('submitModeInput').value='summary';">
                         <?= e(t('finish_attempt_btn')) ?>
                     </button>
+                    <div class="small text-muted text-center mt-2" id="autosaveStatus" aria-live="polite"></div>
                 </div>
             </div>
         </div>
@@ -200,6 +201,94 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
 (function() {
     var answeredTxt = <?= json_encode(t('summary_answered'), JSON_UNESCAPED_UNICODE) ?>;
     var notAnsweredTxt = <?= json_encode(t('summary_not_answered'), JSON_UNESCAPED_UNICODE) ?>;
+    var autosaveEndpoint = <?= json_encode(base_url('api/attempt_autosave.php')) ?>;
+    var sesskey = <?= json_encode(csrf_token()) ?>;
+    var attemptId = <?= $attemptId ?>;
+    var savingTxt = <?= json_encode(current_lang() === 'en' ? 'Saving...' : 'Đang tự động lưu...', JSON_UNESCAPED_UNICODE) ?>;
+    var savedTxt = <?= json_encode(current_lang() === 'en' ? 'Progress auto-saved' : 'Đã tự động lưu tiến độ', JSON_UNESCAPED_UNICODE) ?>;
+    var saveErrTxt = <?= json_encode(current_lang() === 'en' ? 'Auto-save failed. Click Save progress.' : 'Chưa tự động lưu được. Hãy bấm Lưu tạm.', JSON_UNESCAPED_UNICODE) ?>;
+
+    var statusEl = document.getElementById('autosaveStatus');
+    var formEl = document.getElementById('quizAttemptForm');
+    var pendingChanges = {};
+    var saveTimer = null;
+
+    function setAutosaveStatus(html, cls) {
+        if (!statusEl) return;
+        statusEl.className = 'small text-center mt-2 ' + (cls || 'text-muted');
+        statusEl.innerHTML = html;
+    }
+
+    function collectQuestionState(qid) {
+        var selected = [];
+        document.querySelectorAll('.quiz-choice-input[data-qid="' + qid + '"]:checked').forEach(function(inp) {
+            selected.push(parseInt(inp.value, 10));
+        });
+        var flagChk = document.querySelector('.flag-checkbox[data-qid="' + qid + '"]');
+        return {
+            selected: selected,
+            flagged: flagChk && flagChk.checked ? 1 : 0
+        };
+    }
+
+    function flushAutosave(useKeepalive) {
+        if (saveTimer) {
+            window.clearTimeout(saveTimer);
+            saveTimer = null;
+        }
+        var keys = Object.keys(pendingChanges);
+        if (keys.length === 0) return;
+
+        var payloadChanges = pendingChanges;
+        pendingChanges = {};
+
+        if (!useKeepalive) {
+            setAutosaveStatus('<i class="fa-solid fa-spinner fa-spin me-1"></i>' + savingTxt, 'text-muted');
+        }
+
+        fetch(autosaveEndpoint, {
+            method: 'POST',
+            keepalive: Boolean(useKeepalive),
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': sesskey
+            },
+            body: JSON.stringify({
+                attempt_id: attemptId,
+                sesskey: sesskey,
+                changes: payloadChanges
+            })
+        })
+        .then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        })
+        .then(function(res) {
+            if (!res || !res.ok) throw new Error('Save failed');
+            if (Object.keys(pendingChanges).length === 0) {
+                setAutosaveStatus('<i class="fa-solid fa-cloud-arrow-up text-success me-1"></i>' + savedTxt, 'text-success');
+            }
+        })
+        .catch(function() {
+            // Re-queue failed changes unless newer edits already replaced them.
+            Object.keys(payloadChanges).forEach(function(k) {
+                if (!Object.prototype.hasOwnProperty.call(pendingChanges, k)) {
+                    pendingChanges[k] = payloadChanges[k];
+                }
+            });
+            setAutosaveStatus('<i class="fa-solid fa-triangle-exclamation me-1"></i>' + saveErrTxt, 'text-danger');
+        });
+    }
+
+    function queueAutosave(qid) {
+        pendingChanges[qid] = collectQuestionState(qid);
+        if (saveTimer) {
+            window.clearTimeout(saveTimer);
+        }
+        saveTimer = window.setTimeout(function() {
+            flushAutosave(false);
+        }, 250);
+    }
 
     function refreshQuestionUi(qid, slot) {
         var inputs = document.querySelectorAll('.quiz-choice-input[data-qid="' + qid + '"]');
@@ -214,6 +303,7 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
     document.querySelectorAll('.quiz-choice-input').forEach(function(inp) {
         inp.addEventListener('change', function() {
             refreshQuestionUi(inp.dataset.qid, inp.dataset.slot);
+            queueAutosave(inp.dataset.qid);
         });
     });
 
@@ -224,6 +314,7 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
                 inp.checked = false;
             });
             refreshQuestionUi(qid, btn.dataset.slot);
+            queueAutosave(qid);
         });
     });
 
@@ -231,7 +322,28 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
         chk.addEventListener('change', function() {
             var dot = document.getElementById('qnav-flag-' + chk.dataset.slot);
             if (dot) dot.classList.toggle('d-none', !chk.checked);
+            queueAutosave(chk.dataset.qid);
         });
+    });
+
+    if (formEl) {
+        formEl.addEventListener('submit', function() {
+            if (saveTimer) {
+                window.clearTimeout(saveTimer);
+                saveTimer = null;
+            }
+            pendingChanges = {};
+        });
+    }
+
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') {
+            flushAutosave(true);
+        }
+    });
+
+    window.addEventListener('pagehide', function() {
+        flushAutosave(true);
     });
 
     // Overall quiz time limit countdown (if set)

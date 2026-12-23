@@ -227,6 +227,7 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
 <script>
 (function() {
     var endpoint = <?= json_encode(base_url('api/retry_check.php')) ?>;
+    var autosaveEndpoint = <?= json_encode(base_url('api/retry_autosave.php')) ?>;
     var sesskey = <?= json_encode(csrf_token()) ?>;
     var sessionId = <?= $sessionId ?>;
     var labels = {
@@ -237,17 +238,87 @@ require dirname(__DIR__) . '/app/views/layouts/header.php';
         correctPrefix: <?= json_encode(t('correct_answer_is'), JSON_UNESCAPED_UNICODE) ?>
     };
 
+    var formEl = document.getElementById('retryPracticeForm');
+    var pendingChanges = {};
+    var saveTimer = null;
+
     function esc(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    function collectSelected(qid) {
+        var selected = [];
+        document.querySelectorAll('.retry-choice-input[data-qid="' + qid + '"]:checked').forEach(function(inp) {
+            selected.push(parseInt(inp.value, 10));
+        });
+        return selected;
+    }
+
+    function flushAutosave(useKeepalive) {
+        if (saveTimer) {
+            window.clearTimeout(saveTimer);
+            saveTimer = null;
+        }
+        if (Object.keys(pendingChanges).length === 0) return;
+
+        var payloadChanges = pendingChanges;
+        pendingChanges = {};
+
+        fetch(autosaveEndpoint, {
+            method: 'POST',
+            keepalive: Boolean(useKeepalive),
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': sesskey },
+            body: JSON.stringify({ session_id: sessionId, sesskey: sesskey, changes: payloadChanges })
+        }).catch(function() {
+            Object.keys(payloadChanges).forEach(function(k) {
+                if (!Object.prototype.hasOwnProperty.call(pendingChanges, k)) {
+                    pendingChanges[k] = payloadChanges[k];
+                }
+            });
+        });
+    }
+
+    function queueAutosave(qid) {
+        pendingChanges[qid] = { selected: collectSelected(qid) };
+        if (saveTimer) {
+            window.clearTimeout(saveTimer);
+        }
+        saveTimer = window.setTimeout(function() {
+            flushAutosave(false);
+        }, 250);
+    }
+
+    document.querySelectorAll('.retry-choice-input').forEach(function(inp) {
+        inp.addEventListener('change', function() {
+            queueAutosave(inp.dataset.qid);
+        });
+    });
+
+    if (formEl) {
+        formEl.addEventListener('submit', function() {
+            if (saveTimer) {
+                window.clearTimeout(saveTimer);
+                saveTimer = null;
+            }
+            pendingChanges = {};
+        });
+    }
+
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') {
+            flushAutosave(true);
+        }
+    });
+
+    window.addEventListener('pagehide', function() {
+        flushAutosave(true);
+    });
+
     document.querySelectorAll('.retry-check-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             var qid = btn.dataset.qid;
-            var selected = [];
-            document.querySelectorAll('.retry-choice-input[data-qid="' + qid + '"]:checked').forEach(function(inp) {
-                selected.push(parseInt(inp.value, 10));
-            });
+            delete pendingChanges[qid];
+            var selected = collectSelected(qid);
 
             btn.disabled = true;
             fetch(endpoint, {

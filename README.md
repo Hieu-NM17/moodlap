@@ -19,11 +19,14 @@
    - Popup nổi kéo-thả & đổi kích thước (`290–460px`), thu gọn về badge `MM:SS` trên navbar, preset `25p-5p` / `50p-10p` / `Tùy chỉnh`, tự lặp chu kỳ, chuông báo Web Audio 3 nốt, đồng bộ đa tab qua `localStorage`.
    - Màn hình khóa giờ nghỉ toàn trang (Break Lock Overlay) bền vững qua F5 kèm nút *Kết thúc nghỉ sớm*.
    - **Quiz Pacing** trên trang làm bài: tự reset khi đổi câu, cảnh báo vàng (80%), đỏ + thông báo nhắc (100%) theo mục tiêu giây/câu.
-5. **Biểu đồ tròn thống kê kết quả Quiz (Doughnut Chart)**: Đặt cạnh bảng tóm tắt trên trang xem lại bài làm (`Đúng`, `Sai`, `Đúng một phần`), điểm tổng và nút *Xem bảng dữ liệu biểu đồ*.
+5. **Biểu đồ tròn thống kê kết quả Quiz (Doughnut Chart) & Bộ lọc xem lại**: Đặt cạnh bảng tóm tắt trên trang xem lại bài làm (`Đúng`, `Sai`, `Đúng một phần`), điểm tổng, nút *Xem bảng dữ liệu biểu đồ*, và thanh lọc nhanh câu hỏi theo trạng thái **Tất cả / Đúng / Sai / Chưa trả lời / Đúng một phần** (đồng bộ tham số `?filter=` trên URL).
 6. **Biểu đồ đường theo dõi điểm số qua các lần làm bài (Line Chart)**: Đường cong mượt nối điểm các lần làm đã hoàn thành trên trang tổng quan Quiz kèm *Xem bảng dữ liệu biểu đồ*.
 7. **Thống kê tổng thời gian học tập (`local_calculatestudytime`)**:
    - Heartbeat 30 giây khi làm bài Quiz, tự tạm dừng khi ẩn tab, đang trong giờ nghỉ Break, hoặc không tương tác > 60 giây.
    - Hiển thị ngay dưới khối **Dòng thời gian (Timeline)** trên Dashboard, gồm tổng tích lũy (`HH : MM` & `Xh Ym`) và biểu đồ cột SVG có tooltip theo 3 bộ lọc **Ngày** (6 khung 4h) / **Tuần** (T2–CN) / **Tháng** (Tuần 1–5).
+8. **Tự động lưu đáp án (Auto-save) & Tự động kiểm tra cập nhật từ GitHub**:
+   - Tự động lưu ngầm lựa chọn và trạng thái đánh dấu câu hỏi khi làm bài Quiz (`attempt_autosave.php`) và phiên luyện tập lại câu sai (`retry_autosave.php`).
+   - Định kỳ **mỗi 5 phút** kiểm tra commit mới trên GitHub (`api/updater.php` + `updater.js`), hiển thị thông báo nổi ở góc dưới trái kèm nút **Cập nhật ngay** (tự động ẩn khi đang làm bài quiz và chỉ `git pull --ff-only` khi thư mục cục bộ không có thay đổi chưa commit).
 
 ## Yêu cầu hệ thống
 
@@ -89,6 +92,7 @@ Tài khoản mặc định:
 - **Truy cập `http://moodlap.test` báo không tìm thấy trang**: Vào Laragon → **Menu → Apache → Reload** (hoặc Stop / Start All) và đảm bảo đã có Junction `laragon\www\moodlap` trỏ đúng vào thư mục `public`.
 - **Lỗi font tiếng Việt khi mở file CSV bằng Excel**: Các file CSV mẫu/xuất từ MoodLAP đều có sẵn **UTF-8 BOM** để Excel hiển thị tiếng Việt chính xác.
 - **Không thấy nút Tạo câu hỏi / Đồng hồ Pomodoro**: Hãy chắc chắn bạn đã gạt bật công tắc **Chế độ ôn tập** trên thanh điều hướng trên cùng.
+- **Tự động cập nhật từ GitHub báo không tìm thấy `git`**: Đảm bảo Git đã có trong `PATH` của Windows/Laragon hoặc đặt biến môi trường `MOODLAP_GIT_BIN` trỏ tới đường dẫn file `git.exe`. Nếu bạn đang có thay đổi cục bộ chưa commit, hãy commit/stash trước khi bấm **Cập nhật ngay**.
 
 ## Cấu trúc thư mục
 
@@ -102,17 +106,18 @@ moodlap/
 │   │   ├── auth.php              # Đăng nhập, Study Mode
 │   │   ├── lang.php              # Song ngữ VI / EN (177+ chuỗi)
 │   │   ├── qbank_io.php          # Parser & Exporter Moodle XML / GIFT
-│   │   ├── quiz_engine.php       # Chấm điểm single / multiple (từng phần) / truefalse
-│   │   ├── retry_engine.php      # Làm lại câu sai độc lập (multi-round)
-│   │   └── studytime_engine.php  # Thống kê thời gian học Ngày / Tuần / Tháng
-│   └── views/layouts/            # header.php & footer.php (Boost navbar + Pomodoro + Tracker)
+│   │   ├── quiz_engine.php       # Chấm điểm single / multiple (từng phần) / truefalse & auto-save
+│   │   ├── retry_engine.php      # Làm lại câu sai độc lập (multi-round) & auto-save
+│   │   ├── studytime_engine.php  # Thống kê thời gian học Ngày / Tuần / Tháng
+│   │   └── updater.php           # Kiểm tra & cập nhật mã nguồn từ GitHub (git pull --ff-only)
+│   └── views/layouts/            # header.php & footer.php (Boost navbar + Pomodoro + Tracker + Updater)
 ├── database/
 │   ├── moodlap.sql               # Lược đồ 12 bảng MySQL
 │   ├── seed.php                  # Tạo tài khoản mặc định (student / 1) & danh mục trống
 │   └── samples/                  # 4 file mẫu import (XML, GIFT, JSON, CSV)
 └── public/                       # Document root (symlink tới laragon\www\moodlap)
-    ├── api/                      # studytime.php, retry_check.php
-    ├── assets/                   # css (boost-ilap, studytimer, studytime) & js
+    ├── api/                      # studytime.php, retry_check.php, attempt_autosave.php, retry_autosave.php, updater.php
+    ├── assets/                   # css (boost-ilap, studytimer, studytime) & js (studytimer, tracker, updater)
     ├── dashboard.php             # Trang /my (Timeline + Biểu đồ cột thời gian học)
     ├── courses.php               # Danh sách bài kiểm tra
     ├── space.php                 # Không gian tự học cá nhân
@@ -120,11 +125,11 @@ moodlap/
     ├── quiz_edit.php             # Cài đặt Quiz (accordion)
     ├── quiz_questions.php        # Chỉnh sửa câu hỏi trong Quiz (+ Add, Random, Shuffle)
     ├── quiz_view.php             # Tổng quan Quiz + Biểu đồ đường điểm số
-    ├── quiz_attempt.php          # Làm bài Quiz + Quiz Pacing + Study Time Tracker
+    ├── quiz_attempt.php          # Làm bài Quiz + Auto-save + Quiz Pacing + Study Time Tracker
     ├── quiz_summary.php          # Tóm tắt trước khi nộp bài
-    ├── quiz_review.php           # Xem lại bài làm + Biểu đồ tròn + Thẻ làm lại câu sai
+    ├── quiz_review.php           # Xem lại bài làm + Bộ lọc Đúng/Sai/Chưa làm + Biểu đồ tròn + Thẻ làm lại câu sai
     ├── retry_start.php           # Tạo phiên làm lại câu sai
-    ├── retry_attempt.php         # Làm bài luyện tập lại câu sai (Check tức thì)
+    ├── retry_attempt.php         # Làm bài luyện tập lại câu sai (Auto-save + Check tức thì)
     └── retry_history.php         # Lịch sử luyện tập lại câu sai
 ```
 

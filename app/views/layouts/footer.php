@@ -181,5 +181,28 @@ $trackerQuizId = (int) ($trackerQuizId ?? 0);
     </script>
     <script src="<?= e(base_url('assets/js/studytime-tracker.js')) ?>"></script>
 <?php endif; ?>
+
+<?php if ($user): ?>
+    <script>
+        window.MOODLAP_UPDATER_CONFIG = {
+            endpoint: <?= json_encode(base_url('api/updater.php')) ?>,
+            sesskey: <?= json_encode(csrf_token()) ?>,
+            intervalMs: 300000,
+            isQuizActive: <?= $isQuizAttemptPage ? 'true' : 'false' ?>,
+            strings: {
+                title: <?= json_encode(t('updater_title'), JSON_UNESCAPED_UNICODE) ?>,
+                commits_unit: <?= json_encode(t('updater_commits_unit'), JSON_UNESCAPED_UNICODE) ?>,
+                update_now: <?= json_encode(t('updater_update_now'), JSON_UNESCAPED_UNICODE) ?>,
+                updating: <?= json_encode(t('updater_updating'), JSON_UNESCAPED_UNICODE) ?>,
+                later: <?= json_encode(t('updater_later'), JSON_UNESCAPED_UNICODE) ?>,
+                updated_reloading: <?= json_encode(t('updater_updated_reloading'), JSON_UNESCAPED_UNICODE) ?>,
+                err_dirty: <?= json_encode(t('updater_err_dirty'), JSON_UNESCAPED_UNICODE) ?>,
+                err_diverged: <?= json_encode(t('updater_err_diverged'), JSON_UNESCAPED_UNICODE) ?>,
+                err_pull: <?= json_encode(t('updater_err_pull'), JSON_UNESCAPED_UNICODE) ?>
+            }
+        };
+    </script>
+    <script src="<?= e(base_url('assets/js/updater.js')) ?>"></script>
+<?php endif; ?>
 </body>
 </html>
